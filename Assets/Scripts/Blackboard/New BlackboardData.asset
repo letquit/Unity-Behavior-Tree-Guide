@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 274a06adea0849378bd43bd266b9e92c, type: 3}
+  m_Name: New BlackboardData
+  m_EditorClassIdentifier: Assembly-CSharp::BlackboardSystem.BlackboardData
+  entries:
+  - keyName: IsSafe
+    valueType: 2
+    value:
+      type: 2
+      intValue: 0
+      floatValue: 0
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 0, z: 0}
+  - keyName: MyPosition
+    valueType: 4
+    value:
+      type: 4
+      intValue: 0
+      floatValue: 0
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 30, z: 0}
+  - keyName: MyTitle
+    valueType: 3
+    value:
+      type: 3
+      intValue: 0
+      floatValue: 0
+      boolValue: 1
+      stringValue: TEST
+      vector3Value: {x: 0, y: 0, z: 0}
+  - keyName: MyWorth
+    valueType: 1
+    value:
+      type: 1
+      intValue: 0
+      floatValue: 1.2
+      boolValue: 1
+      stringValue: 
+      vector3Value: {x: 0, y: 0, z: 0}

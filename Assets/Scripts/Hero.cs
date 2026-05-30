@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
+using BlackboardSystem;
 using Pathfinding.BehaviourTrees;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
 
 // 确保挂载该脚本的 GameObject 上必然存在 NavMeshAgent 和 HeroAnimationController
 // 缺失时 Unity 会自动添加，避免运行时 NullReferenceException
@@ -15,12 +17,15 @@ public class Hero : MonoBehaviour
     [SerializeField] private GameObject treasure;          // 宝藏1 引用
     [SerializeField] private GameObject treasure2;         // 宝藏2 引用
     [SerializeField] private GameObject safeSpot;          // 安全点引用
-    [SerializeField] private bool inDanger;                // 危险状态标记（可由外部系统或调试面板切换）
+    
+    [SerializeField] private BlackboardData blackboardData;
 
     // ===== 运行时私有字段 =====
     private NavMeshAgent agent;               // 导航代理
     private AnimationController animations;   // 动画控制器（使用基类类型，解耦具体角色实现）
     private BehaviourTree tree;               // 行为树实例
+    private readonly Blackboard blackboard = new Blackboard();
+    private BlackboardKey isSafeKey;
     
     // 手动点击移动的目标位置
     // 使用 Nullable<Vector3>：HasValue == true 表示有手动指令，null 表示无指令
@@ -35,6 +40,10 @@ public class Hero : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         animations = GetComponent<AnimationController>();
+        
+        blackboardData.SetValuesOnBlackboard(blackboard);
+        isSafeKey = blackboard.GetOrRegisterKey("IsSafe");
+        // blackboard.SetValue(isSafeKey, false);
 
         // 创建根行为树，"Hero" 为调试标签
         tree = new BehaviourTree("Hero");
@@ -64,10 +73,25 @@ public class Hero : MonoBehaviour
         // ----- 优先级 100：危险时逃往安全点 -----
         Sequence runToSafetySeq = new Sequence("RunToSafety", 100);
 
-        // 将字段访问封装为局部函数，使 Condition 委托语义更清晰
-        bool IsInDanger() => inDanger; 
-        
-        runToSafetySeq.AddChild(new Leaf("IsInDanger?", new Condition(IsInDanger)));
+        // // 将字段访问封装为局部函数，使 Condition 委托语义更清晰
+        // bool IsInDanger() => inDanger; 
+        //
+        // runToSafetySeq.AddChild(new Leaf("IsInDanger?", new Condition(IsInDanger)));
+
+        bool IsSafe()
+        {
+            if (blackboard.TryGetValue(isSafeKey, out bool isSafe))
+            {
+                if (!isSafe)
+                {
+                    runToSafetySeq.Reset();
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        runToSafetySeq.AddChild(new Leaf("IsSafe?", new Condition(IsSafe)));
         runToSafetySeq.AddChild(new Leaf("Go To Safety", 
             new MoveToTarget(transform, agent, safeSpot.transform)));
         actions.AddChild(runToSafetySeq);
@@ -135,7 +159,16 @@ public class Hero : MonoBehaviour
         animations.SetSpeed(agent.velocity.magnitude);
         
         // Tick 行为树，执行一帧的决策与动作
-        tree.Process();  
+        tree.Process();
+
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            if (blackboard.TryGetValue(isSafeKey, out bool isSafe))
+            {
+                blackboard.SetValue(isSafeKey, !isSafe);
+                Debug.Log($"IsSafe: {isSafe}");
+            }
+        }
     }
 
     /// <summary>
